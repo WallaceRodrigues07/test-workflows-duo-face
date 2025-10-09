@@ -1,4 +1,4 @@
-name: Criar PR automática
+name: Criar PR automática 
 
 on:
   push:
