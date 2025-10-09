@@ -1,0 +1,29 @@
+name: Criar PR automática
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar GitHub CLI
+        run: sudo apt-get install -y gh
+
+      - name: Autenticar CLI
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo $GITHUB_TOKEN | gh auth login --with-token
+
+      - name: Criar Pull Request
+        run: |
+          gh pr create \
+            --base test \
+            --head main \
+            --title "PR automática 🚀" \
+            --body "Essa PR foi criada automaticamente pelo CI. Não toque no que está funcionando 👀"
