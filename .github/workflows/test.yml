@@ -1,24 +1,36 @@
-name: Criar PR automática 
+name: Criar PR Automática
 
 on:
   push:
     branches:
-      - main
+      - main  # dispara quando a main é atualizada
 
 jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout do repositório
+      # 1️⃣ Checkout do repositório
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Criar PR automática
+      # 2️⃣ Commit vazio para garantir que sempre haverá algo para PR
+      - name: Commit vazio (trigger de PR)
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git commit --allow-empty -m "Trigger auto PR" || echo "Nada para commitar"
+
+      # 3️⃣ Criar PR usando peter-evans/create-pull-request
+      - name: Criar Pull Request
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          branch: auto/pr-main   # branch temporária da PR
+          base: test             # branch de destino
           title: "PR automática 🚀"
-          body: "Criada pelo workflow"
-          base: test
-          branch: auto/pr-main
+          body: "PR criada automaticamente pelo workflow"
           commit-message: "[create-pull-request] automated change"
-          force-push: true
+          committer: GitHub <noreply@github.com>
+          author: ${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>
+          delete-branch: false
+          draft: false
