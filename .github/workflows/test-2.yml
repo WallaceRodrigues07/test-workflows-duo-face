@@ -7,20 +7,16 @@ on:
 jobs:
   cleanup-auto-pr:
     runs-on: ubuntu-latest
-    if: |
-      github.event.pull_request.merged == true || 
-      github.event.review.state == 'approved'  # só executa se PR mergeada ou aprovada
+    if: github.event.pull_request.merged == true || github.event.review.state == 'approved'
     steps:
-      # 1️⃣ Checkout do repositório
       - name: Checkout
         uses: actions/checkout@v3
         with:
-          token: ${{ secrets.PAT_TOKEN }}  # token com permissão para deletar branch
+          token: ${{ secrets.PAT_TOKEN }}
 
-      # 2️⃣ Deletar branch auto-pr remota
       - name: Deletar branch auto-pr remota
         run: |
-          BRANCH_NAME=$(echo "${{ github.event.pull_request.head.ref }}" )
+          BRANCH_NAME="${{ github.event.pull_request.head.ref }}"
           if [[ "$BRANCH_NAME" == auto-pr* ]]; then
             echo "Deletando branch remota: $BRANCH_NAME"
             git push origin --delete $BRANCH_NAME
