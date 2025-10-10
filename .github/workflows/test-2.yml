@@ -1,0 +1,29 @@
+name: Limpar Branch Auto-PR
+
+on:
+  pull_request:
+    types: [closed, review_requested, submitted]  # fecha ou review
+
+jobs:
+  cleanup-auto-pr:
+    runs-on: ubuntu-latest
+    if: |
+      github.event.pull_request.merged == true || 
+      github.event.review.state == 'approved'  # só executa se PR mergeada ou aprovada
+    steps:
+      # 1️⃣ Checkout do repositório
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.PAT_TOKEN }}  # token com permissão para deletar branch
+
+      # 2️⃣ Deletar branch auto-pr remota
+      - name: Deletar branch auto-pr remota
+        run: |
+          BRANCH_NAME=$(echo "${{ github.event.pull_request.head.ref }}" )
+          if [[ "$BRANCH_NAME" == auto-pr* ]]; then
+            echo "Deletando branch remota: $BRANCH_NAME"
+            git push origin --delete $BRANCH_NAME
+          else
+            echo "Branch $BRANCH_NAME não é auto-pr. Nada a fazer."
+          fi
