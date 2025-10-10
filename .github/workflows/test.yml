@@ -9,23 +9,23 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
-      # 1️⃣ Checkout
       - name: Checkout do repositório
         uses: actions/checkout@v3
 
-      # 2️⃣ Instalar GitHub CLI
       - name: Instalar GitHub CLI
         run: |
           sudo apt update
           sudo apt install -y gh
 
-      # 3️⃣ Criar PR
-      - name: Criar Pull Request
+      - name: Criar PR a partir de branch nova
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # IMPORTANTE: autenticação
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          NEW_BRANCH="auto-pr-$(date +%s)"
+          git checkout -b $NEW_BRANCH
+          git push -u origin $NEW_BRANCH
           gh pr create \
             --title "PR Automático via CLI" \
             --body "Este PR foi criado automaticamente via CLI." \
             --base test \
-            --head main
+            --head $NEW_BRANCH
