@@ -9,6 +9,9 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
       - name: Criar PR automática
         uses: peter-evans/create-pull-request@v5
         with:
