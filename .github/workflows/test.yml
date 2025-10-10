@@ -3,27 +3,26 @@ name: Criar PR Automático
 on:
   push:
     branches:
-      - main  # Sempre que houver push na main
+      - main
 
 jobs:
   create-pr:
     runs-on: ubuntu-latest
-
     steps:
-      # 1️⃣ Fazer checkout do repositório
+      # 1️⃣ Checkout
       - name: Checkout do repositório
         uses: actions/checkout@v3
 
-
-      # 3️⃣ Instalar GitHub CLI
+      # 2️⃣ Instalar GitHub CLI
       - name: Instalar GitHub CLI
         run: |
           sudo apt update
           sudo apt install -y gh
 
-
-      # 5️⃣ Criar PR
+      # 3️⃣ Criar PR
       - name: Criar Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # IMPORTANTE: autenticação
         run: |
           gh pr create \
             --title "PR Automático via CLI" \
