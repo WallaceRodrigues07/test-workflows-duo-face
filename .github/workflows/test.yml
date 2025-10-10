@@ -18,5 +18,6 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           title: "PR automática 🚀"
           body: "Criada pelo workflow"
-          base: test
-          branch: main
+          base: test               # branch de destino
+          branch: auto/pr-main     # branch de origem (nova)
+
