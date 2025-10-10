@@ -1,0 +1,36 @@
+name: Criar PR Automático
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      # 1️⃣ Checkout usando PAT
+      - name: Checkout do repositório
+        uses: actions/checkout@v3
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+
+      # 2️⃣ Instalar GitHub CLI
+      - name: Instalar GitHub CLI
+        run: |
+          sudo apt update
+          sudo apt install -y gh
+
+      # 3️⃣ Criar branch e PR
+      - name: Criar PR a partir de branch nova
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          NEW_BRANCH="auto-pr"
+          git checkout -b $NEW_BRANCH
+          git push -u origin $NEW_BRANCH
+          gh pr create \
+            --title "PR Automático" \
+            --body "Este PR foi criado automaticamente via CLI." \
+            --base test \
+            --head $NEW_BRANCH
