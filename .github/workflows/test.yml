@@ -1,36 +1,32 @@
-name: Criar PR Automática
+name: Criar PR Automático
 
 on:
   push:
     branches:
-      - main  # dispara quando a main é atualizada
+      - main  # Sempre que houver push na main
 
 jobs:
   create-pr:
     runs-on: ubuntu-latest
+
     steps:
-      # 1️⃣ Checkout do repositório
-      - name: Checkout
-        uses: actions/checkout@v4
+      # 1️⃣ Fazer checkout do repositório
+      - name: Checkout do repositório
+        uses: actions/checkout@v3
 
-      # 2️⃣ Commit vazio para garantir que sempre haverá algo para PR
-      - name: Commit vazio (trigger de PR)
+
+      # 3️⃣ Instalar GitHub CLI
+      - name: Instalar GitHub CLI
         run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          git commit --allow-empty -m "Trigger auto PR" || echo "Nada para commitar"
+          sudo apt update
+          sudo apt install -y gh
 
-      # 3️⃣ Criar PR usando peter-evans/create-pull-request
+
+      # 5️⃣ Criar PR
       - name: Criar Pull Request
-        uses: peter-evans/create-pull-request@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: auto/pr-main   # branch temporária da PR
-          base: test             # branch de destino
-          title: "PR automática 🚀"
-          body: "PR criada automaticamente pelo workflow"
-          commit-message: "[create-pull-request] automated change"
-          committer: GitHub <noreply@github.com>
-          author: ${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>
-          delete-branch: false
-          draft: false
+        run: |
+          gh pr create \
+            --title "PR Automático via CLI" \
+            --body "Este PR foi criado automaticamente via CLI." \
+            --base test \
+            --head main
