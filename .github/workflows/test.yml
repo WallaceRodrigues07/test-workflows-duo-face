@@ -9,14 +9,19 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
+      # 1️⃣ Checkout com credenciais persistentes
       - name: Checkout do repositório
         uses: actions/checkout@v3
+        with:
+          persist-credentials: true
 
+      # 2️⃣ Instalar GitHub CLI
       - name: Instalar GitHub CLI
         run: |
           sudo apt update
           sudo apt install -y gh
 
+      # 3️⃣ Criar branch e PR
       - name: Criar PR a partir de branch nova
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
