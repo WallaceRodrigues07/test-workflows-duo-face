@@ -1,4 +1,4 @@
-name: Criar PR Automático e Limpar Branch
+name: Criar PR Automático
 
 on:
   push:
@@ -9,7 +9,7 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
-      # 1️⃣ Checkout com PAT para push
+      # 1️⃣ Checkout usando PAT
       - name: Checkout do repositório
         uses: actions/checkout@v3
         with:
@@ -21,32 +21,16 @@ jobs:
           sudo apt update
           sudo apt install -y gh
 
-      # 3️⃣ Criar branch temporária, push, PR e deletar branch
-      - name: Criar PR e deletar branch temporária
+      # 3️⃣ Criar branch e PR
+      - name: Criar PR a partir de branch nova
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
-          # Criar branch temporária
-          TEMP_BRANCH="auto-pr-$(date +%s)"
-          git checkout -b $TEMP_BRANCH
-
-          # Push da branch temporária
-          git push -u origin $TEMP_BRANCH
-
-          # Criar PR da branch temporária para 'test'
-          PR_URL=$(gh pr create \
-            --title "PR Automático via CLI" \
+          NEW_BRANCH="auto-pr"
+          git checkout -b $NEW_BRANCH
+          git push -u origin $NEW_BRANCH
+          gh pr create \
+            --title "PR Automático" \
             --body "Este PR foi criado automaticamente via CLI." \
             --base test \
-            --head $TEMP_BRANCH \
-            --json url \
-            --jq .url)
-
-          echo "PR criado: $PR_URL"
-
-          # Deletar branch local
-          git checkout main
-          git branch -D $TEMP_BRANCH
-
-          # Deletar branch remota
-          git push origin --delete $TEMP_BRANCH
+            --head $NEW_BRANCH
