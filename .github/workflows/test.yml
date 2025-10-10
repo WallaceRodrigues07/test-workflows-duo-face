@@ -18,6 +18,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           title: "PR automática 🚀"
           body: "Criada pelo workflow"
-          base: test               # branch de destino
-          branch: auto/pr-main     # branch de origem (nova)
-
+          base: test
+          branch: auto/pr-main
+          commit-message: "[create-pull-request] automated change"
+          force-push: true
