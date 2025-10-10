@@ -9,18 +9,11 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
-
-      - name: Instalar GitHub CLI
-        run: sudo apt-get install -y gh
-
-      - name: Criar Pull Request
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh pr create \
-            --base test \
-            --head main \
-            --title "PR automática 🚀" \
-            --body "Essa PR foi criada automaticamente pelo CI. Não toque no que está funcionando 👀"
+      - name: Criar PR automática
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: "PR automática 🚀"
+          body: "Criada pelo workflow"
+          base: test
+          branch: main
